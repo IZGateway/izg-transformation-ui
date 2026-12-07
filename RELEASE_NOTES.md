@@ -1,5 +1,11 @@
 # Release Notes
 
+## [0.22.0] - 2026-12-07
+
+### Changes
+- fix(ci): Change NPM_TOKEN to BuildKit secret ([#389](https://github.com/IZGateway/izg-transformation-ui/pull/389))
+
+
 ## [0.21.0] - 2026-11-03
 
 ### Changes

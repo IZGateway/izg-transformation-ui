@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This is the single instruction file for AI coding agents (Claude Code and GitHub Copilot) in this repository. `.github/copilot-instructions.md` is an exact copy, kept for Copilot clients that do not read `CLAUDE.md`. Edit only this file, then run `cp CLAUDE.md .github/copilot-instructions.md`. A CI check fails the pull request if the two differ.
+This is the single instruction file for AI coding agents (Claude Code and GitHub Copilot) in this repository. `.github/copilot-instructions.md` is an exact copy, kept for Copilot clients that do not read `CLAUDE.md`. Edit only the root `CLAUDE.md` (never the copy), then run `cp CLAUDE.md .github/copilot-instructions.md`. A CI check fails the pull request if the two differ.
 
 Xform Console (package `izg-transformation-console`) is a Next.js UI for managing the pipelines, solutions, and mappings used by the IZ Gateway Transformation Service (`izgw-transform`). It runs on AWS ECS (Fargate) in a Docker image built on `ghcr.io/izgateway/alpine-node-openssl-fips`. nginx comes from that base image and terminates TLS on 443, then proxies to Next.js on port 3000.
 

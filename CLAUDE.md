@@ -32,7 +32,7 @@ npm run type-check              # tsc --noEmit (covers e2e/ too)
 npm run code-quality-check      # lint + type-check. This is the CI gate
 npm test                        # jest. Collects e2e specs too, see below
 npx jest src/lib/rbac.test.ts   # single test file
-npx jest -t "canAccessPath"     # tests whose name matches
+npx jest src/lib/rbac.test.ts -t "allows unknown routes by default"   # tests whose name matches, in one file
 npm run test:e2e                # Playwright: Chrome + Firefox + WebKit, headless
 npm run test:e2e:chrome         # Chrome only (test:e2e:dev = Chrome headed)
 npx playwright test e2e/tests/solutions.spec.ts --project=Chrome   # single e2e spec

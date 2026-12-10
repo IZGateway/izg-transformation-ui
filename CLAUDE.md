@@ -54,7 +54,7 @@ npm run start:local-docker      # full image via root docker-compose.yml (needs 
 
 **Auth and RBAC.** next-auth 4 with Okta (`src/pages/api/auth/[...nextauth].ts`). Sessions are JWTs that last 30 minutes. The jwt callback merges group claims from the profile, the ID and access tokens, and Okta userinfo. Then `getRolesFromGroups` (`src/lib/rbac.ts`) maps the groups to `XformRole`s, after normalizing case and punctuation:
 - The roles are `pipeline-*`, `solution-*` and `organization-*` (`-reader`, `-writer`, `-deleter`), plus `admin` and `xform-sender`. `xform-sender` alone cannot open the console. Mappings are gated by the `organization-*` roles.
-- `src/middleware.ts` (next-auth `withAuth`) redirects a page request to `/api/auth/error?error=AccessDenied` when `canAccessConsole` or `canAccessPath` fails. Path rules are in `ROUTE_ROLE_RULES`, and a path with no matching rule is allowed. For `/api/*` the middleware only requires a token. `/api/auth`, `/api/healthcheck` and `/api/deephealthcheck` are open.
+- `src/middleware.ts` (next-auth `withAuth`) redirects a page request to `/api/auth/error?error=AccessDenied` when `canAccessConsole` or `canAccessPath` fails. Path rules are in `ROUTE_ROLE_RULES`. **Every new page needs an entry there**; unmatched paths are allowed by default. For `/api/*` the middleware only requires a token. `/api/auth`, `/api/healthcheck` and `/api/deephealthcheck` are open.
 - Components hide actions with `hasAnyRole` and the exported `*_READ_ROLES` / `*_WRITE_ROLES`.
 - `session.user.isAdmin` is just `roles.includes('admin')`. Its only server-side use is `/api/deephealthcheck`, which returns dependency detail only to admins. `src/components/AdminGuard.tsx` exists, but nothing imports it.
 - Logout calls next-auth `signOut()` and then the Okta sign-out URL.
@@ -98,8 +98,8 @@ Workflows ignore changes to other workflow files through negated `paths-ignore` 
 ## Dependency notes
 
 - Goal: no `npm warn deprecated` on a fresh install. Root `overrides` pin transitive packages, including `glob` (`14.0.9`), `minimatch`, `jsdom`, `test-exclude`, and `uuid` → `@izgateway/uuid-cjs`. The automation rewrites them, so check `package.json` for the current values instead of trusting a note.
-- Removed as unused: `react-axe` and `ts-node-dev` (`@axe-core/react` is the a11y checker, dev only, in `src/pages/_app.tsx`), and `@mui/lab`, `@mui/x-date-pickers` and `react-to-print`. Every published `@mui/base` version is deprecated, so don't add a package that depends on it. The React 19 / MUI v7 upgrade is a separate ticket.
-- commitlint is on v20 (which uses non-deprecated `git-raw-commits@5`). v21 needs Node ≥22.12.
+- Removed as unused: `react-axe` and `ts-node-dev` (`@axe-core/react` is the a11y checker, dev only, in `src/pages/_app.tsx`), and `@mui/lab`, `@mui/x-date-pickers` and `react-to-print`. Every published `@mui/base` version is deprecated, so don't add a package that depends on it. Don't start a React or MUI major upgrade as part of another change.
+- commitlint v21 and later need Node 22.12 or newer; check `package.json` before bumping it.
 - Several declared runtime deps are not imported anywhere in `src/` (e.g. `saml2-js`, `xml-crypto`, `xml2js`, `swagger-ui-react`, `next-swagger-doc`). Don't build on them, and ask before removing them.
 
 ## OpenSpec

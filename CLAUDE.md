@@ -78,7 +78,7 @@ npm run start:local-docker      # full image via root docker-compose.yml (needs 
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `deploy.yml` | Push or PR to `develop`, weekdays 10:00 UTC, manual | `npm ci`, then `code-quality-check`. The Jest step is commented out. Builds the image and force-deploys the dev ECS service, on PRs too |
+| `deploy.yml` | Push or PR to `develop`, weekdays 10:00 UTC, manual | `npm ci`, then `code-quality-check`. The Jest step is commented out. Builds the image and force-deploys the dev ECS service, on PRs too. On a run started by Dependabot (`github.actor == 'dependabot[bot]'`), only the install and `code-quality-check` run; tag, image push and deploy are skipped (see `.github/WORKFLOW_TRIGGERS.md`) |
 | `release.yml` / `hotfix.yml` | Manual | Call `_release_common.yml`: `code-quality-check`, `npm test` (`continue-on-error`), `npm audit --audit-level=high` (hard gate), then build and push the image and create the GitHub Release. Has `dry-run` |
 | `scan-ecr-image.yml` | Called by the release, or manual | Advisory Inspector2 scan report. Never fails the release |
 | `playwright-nightly.yml` | Weekdays 07:00 UTC, manual | Full e2e suite against dev. Uploads the HTML report and reports failures to Jira |

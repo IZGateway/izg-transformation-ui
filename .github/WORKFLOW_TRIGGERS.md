@@ -58,6 +58,28 @@ This means:
 - ✅ `.github/workflows/create-release-branch.yml`
 - ✅ `.github/workflows/gitleaks.yml`
 
+## Dependabot Pull Requests
+
+A run started by Dependabot (`github.actor == 'dependabot[bot]'`) does not get the
+repository's Actions secrets. It gets Dependabot secrets and a read-only `GITHUB_TOKEN`.
+`deploy.yml` therefore runs only the `Test and Lint` job for these runs, and skips
+`Create tag`, `Build and push image to dev aws`, and `Deploy to Dev AWS environment`.
+
+- `npm ci` needs a token that can read the `@izgateway` packages. A Dependabot run uses
+  the Dependabot secret `NPM_TOKEN` if one exists, and otherwise the run's
+  `GITHUB_TOKEN` with `packages: read`. The second option works only if each
+  `@izgateway` package grants this repository read access.
+- A Dependabot run installs with `--ignore-scripts`, so a newly bumped package does not
+  run code while the token is in the environment.
+- `github.actor` stays `dependabot[bot]` when a run is re-run. If a person pushes a
+  commit to a Dependabot branch, the next run is theirs and runs in full, including the
+  dev deploy.
+- Scheduled runs are not affected. Their actor is whoever last changed the cron line,
+  not the author of the last commit to the workflow.
+- A workflow change reaches Dependabot pull requests only after it is merged to
+  `develop`. Comment `@dependabot rebase` on an open Dependabot pull request to re-run it.
+- Do not use `pull_request_target` to give Dependabot runs secrets.
+
 ## Inspector2 Vulnerability Scan (`scan-ecr-image.yml`)
 
 The scan/report logic lives in the reusable workflow `scan-ecr-image.yml`, which can be

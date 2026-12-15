@@ -105,7 +105,7 @@ Workflows ignore changes to other workflow files through negated `paths-ignore` 
 ## OpenSpec
 
 - Config: `openspec/config.yaml` (`schema: spec-driven`). Capability specs live in `openspec/specs/<capability>/spec.md`. In-flight changes live in `openspec/changes/<name>/` (proposal, design, specs, tasks), and finished ones move to `openspec/changes/archive/`. To see what is active, list `openspec/changes/`. This file does not track it.
-- Use the `/opsx:*` commands (`.claude/commands/opsx/`, `.github/prompts/`) and the `openspec-*` skills (`.claude/skills/`, `.github/skills/`) only when asked. While implementing a change, read its `proposal.md` and `design.md` first, and tick items off in `tasks.md` as you go.
+- This repo requires the OpenSpec CLI **2.0.0 or later**. The `openspec-*` skills drive the workflow. OpenSpec installs them globally on each machine (for Claude Code, in `~/.claude/skills/`), and this repo does not contain them. Use them only when asked. Before any OpenSpec work, run `openspec --version`. If the command is missing, the version is below 2.0.0, or the `openspec-*` skills are not available, stop and tell the user to upgrade (`npm install -g @fission-ai/openspec@latest`, then `openspec update` in this repo). While implementing a change, read its `proposal.md` and `design.md` first, and tick items off in `tasks.md` as you go.
 
 ## Other docs
 

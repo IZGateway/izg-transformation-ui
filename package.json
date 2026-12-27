@@ -95,7 +95,7 @@
     "prettier": "^2.8.8",
     "rimraf": "^6.1.6",
     "semver": "^7.8.6",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
@@ -118,7 +118,7 @@
     "glob": "14.0.9",
     "js-yaml": "4.3.3",
     "jsdom": "^28.1.0",
-    "minimatch": "11.0.27",
+    "minimatch": "11.0.28",
     "picomatch": "^4.0.7",
     "postcss": "8.5.35",
     "test-exclude": "^8.0.0",

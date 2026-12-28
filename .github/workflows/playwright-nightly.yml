@@ -46,18 +46,21 @@ jobs:
       # This step adds the address of this runner to the CI runner security group in
       # each region (IGDD-4075). Both regions are necessary, because the console DNS
       # name can route to either one.
-      # The group IDs come from repository variables and are masked in the log (this
-      # repository is public). When a variable is empty, the step adds no rule for
-      # that region.
+      # The group IDs come from repository secrets, so that the log never shows them
+      # (this repository is public). When a secret is empty, the step adds no rule
+      # for that region.
+      # The log shows only the error code of an AWS failure, because the full AWS
+      # message can contain account and resource identifiers.
       # Only a rule that this run added is removed by the cleanup step below.
       - name: Allow this runner to reach the Xform Console
         env:
-          CI_SG_US_EAST_1: ${{ vars.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
-          CI_SG_US_WEST_2: ${{ vars.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
+          CI_SG_US_EAST_1: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
+          CI_SG_US_WEST_2: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
         run: |
           set -euo pipefail
 
           fail() { echo "::error::$1" >&2; exit 1; }
+          aws_error_code() { printf '%s' "$1" | sed -n 's/.*An error occurred (\([A-Za-z0-9.]*\)).*/\1/p' | head -n 1; }
 
           TARGETS=""
           for pair in "us-east-1=${CI_SG_US_EAST_1}" "us-west-2=${CI_SG_US_WEST_2}"; do
@@ -67,7 +70,6 @@ jobs:
               echo "::notice::No CI runner security group is configured for ${region}. No rule is added there."
               continue
             fi
-            echo "::add-mask::${group}"
             TARGETS="${TARGETS} ${pair}"
           done
           if [ -z "$TARGETS" ]; then
@@ -98,7 +100,8 @@ jobs:
             elif printf '%s' "$AUTH_OUT" | grep -q 'InvalidPermission.Duplicate'; then
               echo "::notice::[$region] Ingress for ${RUNNER_IP}/32 already existed. This run does not own it and will not remove it."
             else
-              fail "[$region] Could not add ingress for ${RUNNER_IP}/32 (aws exit ${AUTH_STATUS}). Output: ${AUTH_OUT}"
+              AUTH_CODE="$(aws_error_code "$AUTH_OUT")"
+              fail "[$region] Could not add ingress for ${RUNNER_IP}/32 (aws exit ${AUTH_STATUS}, error code ${AUTH_CODE:-unknown})."
             fi
           done
 
@@ -186,10 +189,12 @@ jobs:
       - name: Remove the ingress rules this run added
         if: always()
         env:
-          CI_SG_US_EAST_1: ${{ vars.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
-          CI_SG_US_WEST_2: ${{ vars.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
+          CI_SG_US_EAST_1: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
+          CI_SG_US_WEST_2: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
         run: |
           set -uo pipefail
+
+          aws_error_code() { printf '%s' "$1" | sed -n 's/.*An error occurred (\([A-Za-z0-9.]*\)).*/\1/p' | head -n 1; }
 
           STATUS=0
           for pair in "us-east-1=${CI_SG_US_EAST_1}" "us-west-2=${CI_SG_US_WEST_2}"; do
@@ -200,19 +205,19 @@ jobs:
               echo "[$region] This run did not add an ingress rule. Nothing to remove."
               continue
             fi
-            echo "::add-mask::${group}"
             if [ -z "${CI_RUNNER_IP:-}" ]; then
               echo "::error::[$region] An ingress rule was added but its address was not recorded. Remove it by hand from the CI runner security group."
               STATUS=1
               continue
             fi
-            if aws ec2 revoke-security-group-ingress --region "$region" \
+            if REVOKE_OUT="$(aws ec2 revoke-security-group-ingress --region "$region" \
                 --group-id "$group" \
                 --protocol tcp --port 443 \
-                --cidr "${CI_RUNNER_IP}/32" > /dev/null; then
+                --cidr "${CI_RUNNER_IP}/32" 2>&1)"; then
               echo "[$region] Removed ingress for ${CI_RUNNER_IP}/32."
             else
-              echo "::error::[$region] Could not remove ingress for ${CI_RUNNER_IP}/32 from the CI runner security group. Remove it by hand."
+              REVOKE_CODE="$(aws_error_code "$REVOKE_OUT")"
+              echo "::error::[$region] Could not remove ingress for ${CI_RUNNER_IP}/32 from the CI runner security group (error code ${REVOKE_CODE:-unknown}). Remove it by hand."
               STATUS=1
             fi
           done

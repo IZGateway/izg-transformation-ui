@@ -54,8 +54,8 @@ jobs:
       # Only a rule that this run added is removed by the cleanup step below.
       - name: Allow this runner to reach the Xform Console
         env:
-          CI_SG_US_EAST_1: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
-          CI_SG_US_WEST_2: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
+          CI_SG_US_EAST_1: ${{ secrets.AWS_SECURITY_GROUP_ID_US_EAST_1 }}
+          CI_SG_US_WEST_2: ${{ secrets.AWS_SECURITY_GROUP_ID_US_WEST_2 }}
         run: |
           set -euo pipefail
 
@@ -189,8 +189,8 @@ jobs:
       - name: Remove the ingress rules this run added
         if: always()
         env:
-          CI_SG_US_EAST_1: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_EAST_1 }}
-          CI_SG_US_WEST_2: ${{ secrets.XFORM_CONSOLE_CI_SG_ID_US_WEST_2 }}
+          CI_SG_US_EAST_1: ${{ secrets.AWS_SECURITY_GROUP_ID_US_EAST_1 }}
+          CI_SG_US_WEST_2: ${{ secrets.AWS_SECURITY_GROUP_ID_US_WEST_2 }}
         run: |
           set -uo pipefail
 

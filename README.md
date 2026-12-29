@@ -91,5 +91,11 @@ The [`playwright-nightly.yml`](.github/workflows/playwright-nightly.yml) workflo
 suite headless on a weekday nightly schedule (and via manual dispatch) and uploads the
 HTML report as a CI artifact.
 
+The load balancer of the dev console accepts only an allow list of addresses. For the
+time of a run, the workflow adds the address of its runner to the CI runner security
+group in each region, and removes it at the end. The group IDs come from the repository
+secrets `AWS_SECURITY_GROUP_ID_US_EAST_1` and `AWS_SECURITY_GROUP_ID_US_WEST_2`.
+When a secret is empty, the workflow adds no rule for that region.
+
 > The tests are read-only — they open create/edit forms and the reorder UI but never
 > submit, so the dev backend is not mutated.
